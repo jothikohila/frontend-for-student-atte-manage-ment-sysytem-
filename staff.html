@@ -28,6 +28,7 @@
         <a class="nav-link role-nav" data-role="FACULTY" href="#leave-requests"><i data-lucide="heart-pulse"></i><span>Sick Leave</span></a>
         <a class="nav-link role-nav" data-role="ADMIN" href="#students"><i data-lucide="users-round"></i><span>Student Details</span></a>
         <a class="nav-link role-nav" data-role="ADMIN" href="#faculty-panel"><i data-lucide="contact-round"></i><span>Faculty</span></a>
+        <a class="nav-link role-nav" data-role="ADMIN" href="#admin-users"><i data-lucide="shield-check"></i><span>Administrators</span></a>
         <a class="nav-link role-nav" data-role="ADMIN" href="#reports"><i data-lucide="file-chart-column-increasing"></i><span>Reports</span></a>
         <a class="nav-link role-nav" data-role="ADMIN" href="#holidays"><i data-lucide="calendar-days"></i><span>Holidays</span></a>
         <span class="nav-section-label account-nav-label">Account</span>
@@ -237,6 +238,36 @@
             <tr><th>Name</th><th>Username</th><th>Dept</th><th>Year</th><th>Section</th><th></th></tr>
           </thead>
           <tbody id="faculty-list"><tr><td colspan="6" class="empty-cell">Loading faculty…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+        <section id="admin-users" class="panel wide hidden">
+      <div class="panel-heading">
+        <div><span class="eyebrow">ACCOUNT ACCESS</span><h2>Administrators</h2></div>
+        <span class="icon-tile blue-tile"><i data-lucide="shield-check"></i></span>
+      </div>
+      <p class="admin-note">Create another administrator account. Admins can sign in with their username and password.</p>
+      <div class="form-grid">
+        <div>
+          <label for="ad-name">Name</label>
+          <input id="ad-name" type="text" maxlength="100" autocomplete="name" required>
+        </div>
+        <div>
+          <label for="ad-username">Username</label>
+          <input id="ad-username" type="text" maxlength="50" autocomplete="username" required>
+        </div>
+        <div>
+          <label for="ad-password">Password (min 8)</label>
+          <input id="ad-password" type="password" minlength="8" autocomplete="new-password" required>
+        </div>
+      </div>
+      <button id="ad-save" type="button" class="primary">Add administrator</button>
+      <p id="ad-msg" class="message" aria-live="polite"></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Username</th></tr></thead>
+          <tbody id="admin-list"><tr><td colspan="2" class="empty-cell">Loading administrators…</td></tr></tbody>
         </table>
       </div>
     </section>

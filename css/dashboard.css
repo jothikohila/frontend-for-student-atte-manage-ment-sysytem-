@@ -63,6 +63,7 @@ body.dash { display: block; background: var(--canvas); }
 .section-panel .panel-heading h2, .staff-content > .panel.wide > h2,
 .staff-content > .panel.wide .panel-heading h2 { font-size: 22px; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 19px; }
+.admin-note { margin: -7px 0 16px; color: #59677f; font-size: 14px; line-height: 1.5; }
 .icon-tile { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 12px; }
 .icon-tile svg { width: 19px; height: 19px; }
 .blue-tile { color: #4169d8; background: #eef2ff; }

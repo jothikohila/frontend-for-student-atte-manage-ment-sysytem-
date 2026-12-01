@@ -61,11 +61,15 @@ function createDemoData() {
     { id: 2, name: "Rahul Verma", username: "rahul", password: "rahul@123", department: "Computer Science", year: 2, section: "B" },
     { id: 3, name: "Neha Iyer", username: "neha", password: "neha@123", department: "Information Technology", year: 3, section: "A" },
   ];
+  const admins = [
+    { id: 1, name: "Campus Administrator", username: "admin", password: "Admin@123", department: "Administration" },
+  ];
 
   return {
     version: 1,
     students: demoStudents.map((student) => ({ ...student })),
     faculty,
+    admins,
     attendance,
     leaves: [
       {
@@ -96,6 +100,7 @@ function createDemoData() {
     nextLeaveId: 4,
     nextStudentId: 7,
     nextFacultyId: 4,
+    nextAdminId: 2,
     nextNotificationId: 4,
   };
 }
@@ -110,6 +115,16 @@ function readDemoData() {
   const data = JSON.parse(saved);
   if (data.version !== 1 || !Array.isArray(data.students) || !Array.isArray(data.attendance)) {
     throw new Error("Saved demo data is invalid. Clear this site's local storage to reset the demo.");
+  }
+  if (!Array.isArray(data.admins)) {
+    data.admins = [
+      { id: 1, name: "Campus Administrator", username: "admin", password: "Admin@123", department: "Administration" },
+    ];
+    data.nextAdminId = 2;
+    writeDemoData(data);
+  } else if (!Number.isInteger(data.nextAdminId)) {
+    data.nextAdminId = data.admins.reduce((nextId, admin) => Math.max(nextId, Number(admin.id) || 0), 0) + 1;
+    writeDemoData(data);
   }
   return data;
 }
@@ -224,18 +239,20 @@ async function api(path, method = "GET", body = null) {
   if (route === "/auth/student-dev-login" && verb === "POST") {
     const data = readDemoData();
     const student = data.students.find((item) => item.email.toLowerCase() === String(body.email || "").trim().toLowerCase());
-    if (!student || student.email.toLowerCase() !== "manju@gmail.com") throw new Error("No demo student account matches that email.");
+    if (!student) throw new Error("No student account matches that email. Ask the administrator to add you.");
     return response({ token: "demo-student-session", user: { ...student, role: "STUDENT" } });
   }
   if (route === "/auth/login" && verb === "POST") {
     const username = String(body.username || "").trim().toLowerCase();
     const password = String(body.password || "");
-    if (username === "admin" && password === "Admin@123") {
-      return response({ token: "demo-admin-session", user: { name: "Campus Administrator", username: "admin", role: "ADMIN", department: "Administration" } });
-    }
     const data = readDemoData();
+    const admin = data.admins.find((item) => item.username.toLowerCase() === username && item.password === password);
+    if (admin) {
+      const { password: ignoredPassword, ...profile } = admin;
+      return response({ token: "demo-admin-session", user: { ...profile, role: "ADMIN" } });
+    }
     const faculty = data.faculty.find((item) => item.username.toLowerCase() === username && item.password === password);
-    if (!faculty || username !== "priya") throw new Error("Incorrect username or password.");
+    if (!faculty) throw new Error("Incorrect username or password.");
     const { password: ignoredPassword, ...profile } = faculty;
     return response({ token: "demo-faculty-session", user: { ...profile, role: "FACULTY" } });
   }
@@ -412,6 +429,8 @@ async function api(path, method = "GET", body = null) {
   if (route === "/students" && verb === "POST") {
     requireRole(user, ["ADMIN"]);
     if (data.students.some((student) => student.student_id === body.student_id)) throw new Error("That student ID is already in use.");
+    const email = String(body.email || "").trim().toLowerCase();
+    if (data.students.some((student) => student.email.toLowerCase() === email)) throw new Error("That student email is already in use.");
     data.students.push({ ...body, student_id: body.student_id || `STU2024${String(data.nextStudentId++).padStart(3, "0")}` });
     writeDemoData(data);
     return response({ message: "Student added." });
@@ -422,7 +441,13 @@ async function api(path, method = "GET", body = null) {
     const studentId = decodeURIComponent(studentMatch[1]);
     const index = data.students.findIndex((student) => student.student_id === studentId);
     if (index < 0) throw new Error("Student not found.");
-    if (verb === "PUT") data.students[index] = { ...data.students[index], ...body };
+    if (verb === "PUT") {
+      const email = String(body.email || data.students[index].email).trim().toLowerCase();
+      if (data.students.some((student) => student.student_id !== studentId && student.email.toLowerCase() === email)) {
+        throw new Error("That student email is already in use.");
+      }
+      data.students[index] = { ...data.students[index], ...body };
+    }
     else data.students.splice(index, 1);
     writeDemoData(data);
     return response({ message: verb === "PUT" ? "Student updated." : "Student deleted." });
@@ -433,8 +458,9 @@ async function api(path, method = "GET", body = null) {
   }
   if (route === "/faculty" && verb === "POST") {
     requireRole(user, ["ADMIN"]);
-    if (data.faculty.some((member) => member.username === body.username)) throw new Error("That username is already in use.");
-    data.faculty.push({ ...body, id: data.nextFacultyId++ });
+    const username = String(body.username || "").trim();
+    if (data.faculty.some((member) => member.username.toLowerCase() === username.toLowerCase())) throw new Error("That username is already in use.");
+    data.faculty.push({ ...body, username, id: data.nextFacultyId++ });
     writeDemoData(data);
     return response({ message: "Faculty added." });
   }
@@ -447,6 +473,31 @@ async function api(path, method = "GET", body = null) {
     else data.faculty.splice(index, 1);
     writeDemoData(data);
     return response({ message: verb === "PUT" ? "Faculty updated." : "Faculty deleted." });
+  }
+  if (route === "/admins" && verb === "GET") {
+    requireRole(user, ["ADMIN"]);
+    return response({ admins: data.admins.map(({ password, ...profile }) => profile) });
+  }
+  if (route === "/admins" && verb === "POST") {
+    requireRole(user, ["ADMIN"]);
+    const name = String(body.name || "").trim();
+    const username = String(body.username || "").trim();
+    const password = String(body.password || "");
+    if (!name || !username || password.length < 8) {
+      throw new Error("Enter a name, username, and a password with at least 8 characters.");
+    }
+    if (data.admins.some((admin) => admin.username.toLowerCase() === username.toLowerCase())) {
+      throw new Error("That admin username is already in use.");
+    }
+    data.admins.push({
+      id: data.nextAdminId++,
+      name,
+      username,
+      password,
+      department: "Administration",
+    });
+    writeDemoData(data);
+    return response({ message: "Admin account added." });
   }
   if (route === "/holidays" && verb === "GET") {
     requireRole(user, ["ADMIN", "FACULTY"]);

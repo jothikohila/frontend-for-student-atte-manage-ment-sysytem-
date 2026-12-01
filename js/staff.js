@@ -437,7 +437,18 @@ async function loadFaculty() {
   $("faculty-list").replaceChildren(...(items.length ? items : [emptyRow(6, "No faculty records found.")]));
 }
 
+async function loadAdmins() {
+  const rows = (await api("/admins")).data.admins;
+  const items = rows.map((admin) => {
+    const tr = document.createElement("tr");
+    tr.append(cell(admin.name), cell(admin.username));
+    return tr;
+  });
+  $("admin-list").replaceChildren(...(items.length ? items : [emptyRow(2, "No administrator records found.")]));
+}
+
 if (user.role === "ADMIN") $("faculty-panel").classList.remove("hidden");
+if (user.role === "ADMIN") $("admin-users").classList.remove("hidden");
 
 $("fc-cancel").addEventListener("click", () => {
   resetFacultyForm();
@@ -477,6 +488,29 @@ $("fc-save").addEventListener("click", async () => {
   }
 });
 
+$("ad-save").addEventListener("click", async () => {
+  setMsgOn("ad-msg", "");
+  const body = {
+    name: $("ad-name").value.trim(),
+    username: $("ad-username").value.trim(),
+    password: $("ad-password").value,
+  };
+  if (!body.name || !body.username || body.password.length < 8) {
+    return setMsgOn("ad-msg", "Enter a name, username, and a password with at least 8 characters.");
+  }
+
+  try {
+    await api("/admins", "POST", body);
+    $("ad-name").value = "";
+    $("ad-username").value = "";
+    $("ad-password").value = "";
+    setMsgOn("ad-msg", "Administrator account added.", false);
+    await loadAdmins();
+  } catch (e) {
+    setMsgOn("ad-msg", e.message);
+  }
+});
+
 // ---------- Start ----------
 async function start() {
   $("welcome").textContent = "Welcome, " + user.name;
@@ -495,7 +529,7 @@ async function start() {
   });
   if (user.role === "ADMIN") $("leave-requests").classList.add("hidden");
   if (user.role === "FACULTY") {
-    ["reports", "holidays", "students", "faculty-panel"].forEach((id) => $(id).classList.add("hidden"));
+    ["reports", "holidays", "students", "faculty-panel", "admin-users"].forEach((id) => $(id).classList.add("hidden"));
   }
   $("att-date").value = today();
   $("rep-to").value = today();
@@ -506,7 +540,7 @@ async function start() {
       ...(user.role === "FACULTY" ? [loadPendingLeaves()] : []),
       ...(user.role === "ADMIN" ? [loadStudents(), loadHolidays()] : []),
     ]);
-    if (user.role === "ADMIN") await loadFaculty();
+    if (user.role === "ADMIN") await Promise.all([loadFaculty(), loadAdmins()]);
   } catch (e) {
     setMsg(e.message);
   }
