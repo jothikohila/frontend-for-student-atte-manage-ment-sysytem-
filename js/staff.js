@@ -40,17 +40,17 @@ function today() {
 // ---------- Overview ----------
 async function loadDashboard() {
   const d = (await api("/analytics/dashboard")).data;
+  const marked = d.today.present + d.today.absent + d.today.half_day + d.today.incomplete;
+  const attendanceRate = marked
+    ? Math.round((d.today.present + d.today.half_day * 0.5) / marked * 100)
+    : 0;
   const items = [
-    ["Students", d.total_students],
-    ["Present", d.today.present],
-    ["Half day", d.today.half_day],
-    ["Incomplete", d.today.incomplete],
-    ["Absent", d.today.absent],
-    ["On leave", d.today.on_leave],
-    ["Not marked", d.today.not_marked],
-    ["Pending leaves", d.pending_leave_requests],
+    ["Total Students", d.total_students],
+    ["Present Today", d.today.present],
+    ["Absent Today", d.today.absent],
+    ["Attendance Rate", `${attendanceRate}%`],
+    ["Pending Leave Requests", d.pending_leave_requests],
   ];
-  if (d.total_faculty !== undefined) items.push(["Faculty", d.total_faculty]);
 
   $("dash-stats").replaceChildren(...items.map(([label, value]) => {
     const div = document.createElement("div");
@@ -75,17 +75,53 @@ async function loadDashboard() {
 }
 
 // ---------- Class attendance ----------
-async function loadClassAttendance() {
-  setMsg("");
+let classAttendanceRows = [];
+
+function renderRecentActivity(rows) {
+  const list = $("recent-activity");
   const date = $("att-date").value;
-  const rows = (await api("/class-attendance?date=" + encodeURIComponent(date))).data.students;
+  $("activity-date").textContent = date === today() ? "Today" : date;
+  const recentRows = rows.filter((row) => row.status !== "NOT_MARKED").slice(0, 4);
+  const items = recentRows.map((row) => {
+    const item = document.createElement("li");
+    item.className = "activity-item";
+    const indicator = document.createElement("span");
+    indicator.className = `activity-indicator ${row.status.toLowerCase()}`;
+    indicator.setAttribute("aria-hidden", "true");
+    const copy = document.createElement("span");
+    copy.className = "activity-copy";
+    const title = document.createElement("strong");
+    title.textContent = row.name;
+    const detail = document.createElement("small");
+    detail.textContent = `${row.student_id} · ${row.status.replace(/_/g, " ")}`;
+    copy.append(title, detail);
+    item.append(indicator, copy);
+    return item;
+  });
+  if (!items.length) {
+    const empty = document.createElement("li");
+    empty.className = "empty-cell";
+    empty.textContent = "No attendance activity for this date.";
+    items.push(empty);
+  }
+  list.replaceChildren(...items);
+}
+
+function renderClassAttendance() {
+  const query = $("att-search").value.trim().toLowerCase();
+  const status = $("att-filter").value;
+  const rows = classAttendanceRows.filter((row) => {
+    const matchesQuery = !query || row.name.toLowerCase().includes(query)
+      || row.student_id.toLowerCase().includes(query);
+    return matchesQuery && (!status || row.status === status);
+  });
 
   const items = rows.map((r) => {
     const tr = document.createElement("tr");
 
     const tag = document.createElement("span");
     tag.className = "tag " + r.status;
-    tag.textContent = r.status;
+    tag.textContent = r.status.replace(/_/g, " ");
     const statusTd = document.createElement("td");
     statusTd.append(tag);
 
@@ -93,14 +129,14 @@ async function loadClassAttendance() {
     ["", "PRESENT", "HALF_DAY", "ABSENT", "INCOMPLETE"].forEach((s) => {
       const o = document.createElement("option");
       o.value = s;
-      o.textContent = s || "Choose...";
+      o.textContent = s ? s.replace(/_/g, " ") : "Choose...";
       select.append(o);
     });
     select.addEventListener("change", async () => {
       if (!select.value) return;
       try {
         await api("/class-attendance/student/" + encodeURIComponent(r.student_id), "PUT",
-          { date, status: select.value });
+          { date: $("att-date").value, status: select.value });
         setMsg(`${r.name} marked ${select.value}.`, false);
         await Promise.all([loadClassAttendance(), loadDashboard()]);
       } catch (e) {
@@ -114,7 +150,15 @@ async function loadClassAttendance() {
     tr.append(cell(r.student_id), cell(r.name), cell(r.check_in), cell(r.check_out), statusTd, actionTd);
     return tr;
   });
-  $("att-list").replaceChildren(...(items.length ? items : [emptyRow(6, "No attendance records for this date.")]));
+  $("att-list").replaceChildren(...(items.length ? items : [emptyRow(6, "No matching attendance records.")]));
+}
+
+async function loadClassAttendance() {
+  setMsg("");
+  const date = $("att-date").value;
+  classAttendanceRows = (await api("/class-attendance?date=" + encodeURIComponent(date))).data.students;
+  renderRecentActivity(classAttendanceRows);
+  renderClassAttendance();
 }
 
 // ---------- Students ----------
@@ -220,11 +264,11 @@ async function loadPendingLeaves() {
     const actionTd = document.createElement("td");
     actionTd.append(approve, reject);
 
-    tr.append(cell(l.student_name + " (" + l.student_id + ")"), cell(l.start_date),
+    tr.append(cell(l.student_name), cell(l.student_id), cell(l.start_date),
       cell(l.reason), remarksTd, actionTd);
     return tr;
   });
-  $("leave-pending").replaceChildren(...(rows.length ? rows : [emptyRow(5, "No pending sick leave requests.")]));
+  $("leave-pending").replaceChildren(...(rows.length ? rows : [emptyRow(6, "No pending sick leave requests.")]));
 }
 
 // ---------- CSV reports ----------
@@ -288,6 +332,8 @@ $("hol-add").addEventListener("click", async () => {
 $("rep-att").addEventListener("click", () => downloadCsv("attendance", "attendance"));
 $("rep-sum").addEventListener("click", () => downloadCsv("summary", "summary"));
 $("rep-leave").addEventListener("click", () => downloadCsv("leaves", "leaves"));
+$("att-search").addEventListener("input", renderClassAttendance);
+$("att-filter").addEventListener("change", renderClassAttendance);
 
 // ---------- Student form (admin only) ----------
 if (user.role === "ADMIN") $("student-form").classList.remove("hidden");

@@ -20,15 +20,17 @@
       </a>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><i data-lucide="menu"></i></button>
       <nav class="top-nav" id="primary-nav" aria-label="Main navigation">
+        <span class="nav-section-label">Workspace</span>
         <a class="nav-link active" href="#overview"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
         <a class="nav-link" href="#insights"><i data-lucide="chart-no-axes-column-increasing"></i><span>Insights</span></a>
-        <a class="nav-link role-nav" data-role="FACULTY" href="#attendance"><i data-lucide="calendar-check-2"></i><span>Student Attendance</span></a>
+        <a class="nav-link role-nav" data-role="FACULTY" href="#attendance"><i data-lucide="calendar-check-2"></i><span>Attendance</span></a>
         <a class="nav-link role-nav" data-role="ADMIN" href="#attendance"><i data-lucide="calendar-check-2"></i><span>Attendance</span></a>
-        <a class="nav-link role-nav" data-role="FACULTY" href="#leave-requests"><i data-lucide="heart-pulse"></i><span>Sick Leave Requests</span></a>
-        <a class="nav-link role-nav" data-role="ADMIN" href="#students"><i data-lucide="users-round"></i><span>Students</span></a>
+        <a class="nav-link role-nav" data-role="FACULTY" href="#leave-requests"><i data-lucide="heart-pulse"></i><span>Sick Leave</span></a>
+        <a class="nav-link role-nav" data-role="ADMIN" href="#students"><i data-lucide="users-round"></i><span>Student Details</span></a>
         <a class="nav-link role-nav" data-role="ADMIN" href="#faculty-panel"><i data-lucide="contact-round"></i><span>Faculty</span></a>
         <a class="nav-link role-nav" data-role="ADMIN" href="#reports"><i data-lucide="file-chart-column-increasing"></i><span>Reports</span></a>
         <a class="nav-link role-nav" data-role="ADMIN" href="#holidays"><i data-lucide="calendar-days"></i><span>Holidays</span></a>
+        <span class="nav-section-label account-nav-label">Account</span>
         <a class="nav-link" href="#profile"><i data-lucide="circle-user-round"></i><span>My Profile</span></a>
         <button id="logout" class="nav-link logout-link" type="button"><i data-lucide="log-out"></i><span>Logout</span></button>
       </nav>
@@ -49,6 +51,10 @@
     <section class="panel wide" id="overview-stats">
       <h2>Today's Overview</h2>
       <div id="dash-stats" class="stats"><div class="loading-line">Loading today’s statistics…</div></div>
+      <div class="overview-activity">
+        <div class="activity-heading"><h3>Recent activities</h3><span id="activity-date">Today</span></div>
+        <ul id="recent-activity" class="activity-list"><li class="empty-cell">Loading attendance activity…</li></ul>
+      </div>
     </section>
 
     <section id="insights" class="dashboard-grid analytics-grid" aria-label="Attendance analytics">
@@ -75,6 +81,19 @@
         <input id="att-date" type="date">
         <button id="att-load" type="button" class="small">Load</button>
       </div>
+      <div class="attendance-tools">
+        <label class="sr-only" for="att-search">Search students</label>
+        <input id="att-search" type="search" placeholder="Search name or register number">
+        <label class="sr-only" for="att-filter">Filter by attendance status</label>
+        <select id="att-filter">
+          <option value="">All statuses</option>
+          <option value="PRESENT">Present</option>
+          <option value="ABSENT">Absent</option>
+          <option value="HALF_DAY">Half day</option>
+          <option value="INCOMPLETE">Incomplete</option>
+          <option value="NOT_MARKED">Not marked</option>
+        </select>
+      </div>
       <p id="att-msg" class="message"></p>
       <div class="table-wrap">
         <table>
@@ -95,9 +114,9 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Student</th><th>Leave date</th><th>Reason</th><th>Remarks</th><th></th></tr>
+            <tr><th>Student</th><th>Register number</th><th>Leave date</th><th>Reason</th><th>Remarks</th><th></th></tr>
           </thead>
-          <tbody id="leave-pending"><tr><td colspan="5" class="empty-cell">Loading sick leave requests…</td></tr></tbody>
+          <tbody id="leave-pending"><tr><td colspan="6" class="empty-cell">Loading sick leave requests…</td></tr></tbody>
         </table>
       </div>
     </section>

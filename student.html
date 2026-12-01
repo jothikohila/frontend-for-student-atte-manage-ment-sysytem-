@@ -20,12 +20,14 @@
       </a>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><i data-lucide="menu"></i></button>
       <nav class="top-nav" id="primary-nav" aria-label="Main navigation">
+        <span class="nav-section-label">Workspace</span>
         <a class="nav-link active" href="#overview"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
         <a class="nav-link" href="#insights"><i data-lucide="chart-no-axes-column-increasing"></i><span>Insights</span></a>
         <a class="nav-link" href="#attendance"><i data-lucide="calendar-check-2"></i><span>My Attendance</span></a>
         <a class="nav-link" href="#notifications"><i data-lucide="bell"></i><span>Updates</span></a>
         <a class="nav-link" href="#leave"><i data-lucide="heart-pulse"></i><span>Sick Leave</span></a>
         <a class="nav-link" href="#history"><i data-lucide="history"></i><span>Attendance History</span></a>
+        <span class="nav-section-label account-nav-label">Account</span>
         <a class="nav-link" href="#profile"><i data-lucide="circle-user-round"></i><span>My Profile</span></a>
         <button id="logout" class="nav-link logout-link" type="button"><i data-lucide="log-out"></i><span>Logout</span></button>
       </nav>
@@ -134,7 +136,7 @@
           <div class="subsection-heading"><h3>Your requests</h3></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Leave date</th><th>Reason</th><th>Status</th><th>Remarks</th><th></th></tr></thead>
+              <thead><tr><th>Student</th><th>Register number</th><th>Leave date</th><th>Reason</th><th>Status</th><th>Remarks</th><th></th></tr></thead>
               <tbody id="leave-list"><tr><td colspan="5" class="empty-cell">Loading leave requests…</td></tr></tbody>
             </table>
           </div>

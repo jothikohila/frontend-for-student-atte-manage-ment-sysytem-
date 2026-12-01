@@ -162,11 +162,11 @@ async function loadLeaves() {
       });
       action.append(cancel);
     }
-    tr.append(cell(leave.start_date), cell(leave.reason), statusCell(leave.status),
+    tr.append(cell(user.name), cell(user.student_id), cell(leave.start_date), cell(leave.reason), statusCell(leave.status),
       cell(leave.remarks), action);
     return tr;
   });
-  $("leave-list").replaceChildren(...(rows.length ? rows : [emptyRow(5, "No sick leave requests yet.")]));
+  $("leave-list").replaceChildren(...(rows.length ? rows : [emptyRow(7, "No sick leave requests yet.")]));
 }
 
 $("leave-form").addEventListener("submit", async (event) => {
