@@ -418,6 +418,7 @@ body.dash, .app-shell { width: 100%; height: 100vh; height: 100dvh; min-height: 
     padding: 0 16px;
     border-right: 0;
     border-bottom: 1px solid #e8ecf3;
+    backdrop-filter: none;
   }
 
   .topbar .menu-toggle {
@@ -443,6 +444,7 @@ body.dash, .app-shell { width: 100%; height: 100vh; height: 100dvh; min-height: 
     align-items: stretch;
     gap: 4px;
     overflow-y: auto;
+    margin: 0;
     padding: 8px;
     background: #fff;
     border: 1px solid #e9edf4;
@@ -481,4 +483,47 @@ body.dash, .app-shell { width: 100%; height: 100vh; height: 100dvh; min-height: 
   .activity-copy small { font-size: 10px; }
   .attendance-tools { align-items: stretch; flex-direction: column; }
   .attendance-tools input, .attendance-tools select { width: 100%; max-width: none; min-height: 42px; }
+}
+
+@media (max-width: 1200px) {
+  html, body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  body.dash, .app-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .main-shell {
+    height: auto;
+    min-height: calc(100dvh - 66px);
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .page-content {
+    height: auto;
+    min-height: calc(100dvh - 66px);
+    overflow: visible;
+  }
+
+  .page-content > .dashboard-grid:not(.page-hidden),
+  .page-content > .panel:not(.page-hidden) {
+    flex: 0 0 auto;
+  }
+
+  .dashboard-grid:not(.page-hidden) > .panel,
+  .page-content > .panel:not(.page-hidden) {
+    overflow: visible;
+  }
+
+  .page-content > .panel:not(.page-hidden) .table-wrap {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
 }
