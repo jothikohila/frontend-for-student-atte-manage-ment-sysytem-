@@ -403,6 +403,7 @@ body.dash, .app-shell { width: 100%; height: 100vh; height: 100dvh; min-height: 
 @media (max-width: 1200px) {
   .topbar {
     position: sticky;
+    top: 0;
     inset: auto;
     width: 100%;
     height: auto;

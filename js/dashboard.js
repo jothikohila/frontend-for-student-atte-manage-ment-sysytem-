@@ -30,9 +30,6 @@ function initDashboardNavigation() {
       if (document.getElementById("overview-stats")) visibleIds.add("overview-stats");
       else if (document.getElementById("attendance")) visibleIds.add("attendance");
     }
-    if (pageId === "notifications" && document.getElementById("recent-records")) {
-      visibleIds.add("recent-records");
-    }
     sections.forEach((section) => {
       section.classList.toggle("page-hidden", !visibleIds.has(section.id));
     });
